@@ -619,4 +619,42 @@ saveAllBtn.onclick = async () => {
       }
       statusEl.textContent = "جارٍ الحفظ: " + toArabicDigits(done) + " من " + toArabicDigits(nums.length) + (failed ? " (تعذّر " + toArabicDigits(failed) + ")" : "");
     }
-    if (
+    if (!message) {
+      message = failed
+        ? "اكتمل الحفظ: تم حفظ " + toArabicDigits(done) + " وتعذّر " + toArabicDigits(failed) + ". اضغط الزر مجدداً لاستكمال النواقص."
+        : "تم حفظ جميع سور القارئ بنجاح.";
+    }
+  } catch (e) {
+    message = "حدثت مشكلة أثناء الوصول للتخزين على الجهاز.";
+  }
+  statusEl.textContent = message;
+  saveAllBtn.disabled = false;
+  stopBtn.hidden = true;
+  markSaved();
+};
+
+loadReciters();
+
+// زر تثبيت التطبيق
+let installPrompt = null;
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  installPrompt = e;
+  installBtn.hidden = false;
+});
+
+installBtn.onclick = async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installBtn.hidden = true;
+};
+
+window.addEventListener("appinstalled", () => { installBtn.hidden = true; });
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
