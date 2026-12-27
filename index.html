@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>قرآن كريم</title>
+  <meta name="description" content="تطبيق قرآن كريم لقراءة المصحف بالرسم العثماني، والاستماع للقرّاء مع إمكانية الحفظ للتشغيل بدون إنترنت، ومسبحة إلكترونية.">
+  <meta name="theme-color" content="#0f2a24">
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://abdalla-omran.github.io/">
+  <meta property="og:title" content="قرآن كريم">
+  <meta property="og:description" content="قراءة المصحف بالرسم العثماني، الاستماع للقرّاء بدون إنترنت، ومسبحة إلكترونية.">
+  <meta property="og:image" content="https://abdalla-omran.github.io/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="قرآن كريم">
+  <meta name="twitter:description" content="قراءة المصحف بالرسم العثماني، الاستماع للقرّاء بدون إنترنت، ومسبحة إلكترونية.">
+  <meta name="twitter:image" content="https://abdalla-omran.github.io/icon-512.png">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <!-- Google Fonts: Amiri Quran for Uthmani script, Cairo for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>قرآن كريم</h1>
+    <p class="subtitle">تصميم عبدالله أحمد عبدالله عمران</p>
+    <button id="installBtn" class="btn btn-primary" hidden>تثبيت التطبيق على الهاتف</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="أقسام التطبيق">
+    <button type="button" role="tab" id="tab-quran" data-tab="quran" aria-controls="quran" aria-selected="true" class="active">المصحف</button>
+    <button type="button" role="tab" id="tab-reciters" data-tab="reciters" aria-controls="reciters" aria-selected="false">القرّاء</button>
+    <button type="button" role="tab" id="tab-tasbih" data-tab="tasbih" aria-controls="tasbih" aria-selected="false">المسبحة</button>
+  </nav>
+
+  <main>
+    <section id="quran" role="tabpanel" aria-labelledby="tab-quran">
+      <label class="sr-only" for="surahSelect">اختر السورة</label>
+      <select id="surahSelect" aria-label="اختر السورة"></select>
+      <div id="ayahs" class="ayahs-box">جارٍ تحميل المصحف...</div>
+    </section>
+
+    <section id="reciters" role="tabpanel" aria-labelledby="tab-reciters" hidden>
+      <div class="controls-stack">
+        <label class="sr-only" for="search">ابحث عن قارئ</label>
+        <input id="search" type="search" placeholder="ابحث عن قارئ، مثلاً: المنشاوي" aria-label="ابحث عن قارئ">
+
+        <label class="sr-only" for="reciterSelect">اختر القارئ</label>
+        <select id="reciterSelect" aria-label="اختر القارئ"></select>
+
+        <label class="sr-only" for="moshafSelect">اختر الرواية أو المصحف</label>
+        <select id="moshafSelect" aria-label="اختر الرواية أو المصحف"></select>
+
+        <label class="sr-only" for="reciterSurah">اختر السورة للاستماع</label>
+        <select id="reciterSurah" aria-label="اختر السورة للاستماع"></select>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="playBtn" class="btn btn-primary">تشغيل</button>
+        <button type="button" id="saveBtn" class="btn btn-secondary">حفظ السورة بدون إنترنت</button>
+        <button type="button" id="saveAllBtn" class="btn btn-secondary">حفظ جميع سور القارئ</button>
+        <button type="button" id="stopBtn" class="btn btn-danger" hidden>إيقاف الحفظ</button>
+      </div>
+
+      <p id="savedInfo" class="meta-text" aria-live="polite"></p>
+      <audio id="player" controls preload="none"></audio>
+      <p id="status" class="meta-text" aria-live="polite">جارٍ تحميل قائمة القرّاء...</p>
+    </section>
+
+    <section id="tasbih" role="tabpanel" aria-labelledby="tab-tasbih" hidden>
+      <label class="sr-only" for="dhikr">اختر الذكر</label>
+      <select id="dhikr" aria-label="اختر الذكر">
+        <option value="سبحان الله">سبحان الله</option>
+        <option value="الحمد لله">الحمد لله</option>
+        <option value="الله أكبر">الله أكبر</option>
+        <option value="لا إله إلا الله">لا إله إلا الله</option>
+        <option value="أستغفر الله">أستغفر الله</option>
+      </select>
+
+      <div id="count" aria-live="polite">0</div>
+
+      <div class="tasbih-controls">
+        <button type="button" id="tap">سبّح</button>
+        <button type="button" id="reset" class="btn btn-secondary">إعادة التعيين</button>
+      </div>
+    </section>
+  </main>
+  <!-- قائمة اختيار مخصّصة متناسقة مع الثيم -->
+  <div id="pickerModal" class="picker-modal" hidden>
+    <div class="picker-backdrop" data-close-picker></div>
+    <div class="picker-sheet" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <div class="picker-header">
+        <h3 id="pickerTitle" class="picker-title">اختر</h3>
+        <button type="button" id="pickerClose" class="chip-btn picker-close" aria-label="إغلاق">×</button>
+      </div>
+      <div id="pickerSearchWrap" class="picker-search-wrap" hidden>
+        <input id="pickerSearch" type="search" placeholder="ابحث داخل القائمة..." aria-label="ابحث داخل القائمة">
+      </div>
+      <div id="pickerList" class="picker-list" role="listbox"></div>
+    </div>
+  </div>
+  <button type="button" id="scrollTopBtn" aria-label="العودة إلى الأعلى" hidden>↑</button>
+
+  <script src="app.js"></script>
+</body>
+</html>
