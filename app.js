@@ -658,3 +658,157 @@ window.addEventListener("appinstalled", () => { installBtn.hidden = true; });
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js");
 }
+// قوائم الاختيار المخصّصة المتناسقة مع الثيم (بديل قوائم المتصفح البيضاء)
+const pickerModal = document.getElementById("pickerModal");
+const pickerTitle = document.getElementById("pickerTitle");
+const pickerClose = document.getElementById("pickerClose");
+const pickerSearchWrap = document.getElementById("pickerSearchWrap");
+const pickerSearch = document.getElementById("pickerSearch");
+const pickerList = document.getElementById("pickerList");
+
+const customPickers = new Map();
+let activePickerSelect = null;
+
+function closePicker() {
+  pickerModal.hidden = true;
+  document.body.classList.remove("picker-open");
+  activePickerSelect = null;
+}
+
+function renderPickerOptions(select, filterText) {
+  const q = normalizeArabic(filterText || "");
+  const isQuranFont = select.id === "surahSelect";
+  pickerList.innerHTML = "";
+  let matched = 0;
+
+  Array.from(select.options).forEach(opt => {
+    const label = opt.textContent;
+    if (q && !normalizeArabic(label).includes(q)) return;
+    matched++;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "picker-option" + (isQuranFont ? " quran-font" : "") + (opt.value === select.value ? " selected" : "");
+    btn.setAttribute("role", "option");
+    btn.setAttribute("aria-selected", opt.value === select.value ? "true" : "false");
+
+    const textSpan = document.createElement("span");
+    textSpan.textContent = label;
+
+    const checkSpan = document.createElement("span");
+    checkSpan.className = "opt-check";
+    checkSpan.setAttribute("aria-hidden", "true");
+    checkSpan.textContent = opt.value === select.value ? "✓" : "";
+
+    btn.appendChild(textSpan);
+    btn.appendChild(checkSpan);
+
+    btn.onclick = () => {
+      if (select.value !== opt.value) {
+        select.value = opt.value;
+        select.dispatchEvent(new Event("change"));
+      }
+      refreshPicker(select);
+      closePicker();
+    };
+    pickerList.appendChild(btn);
+  });
+
+  if (matched === 0) {
+    const empty = document.createElement("div");
+    empty.className = "picker-empty";
+    empty.textContent = "لا توجد نتائج مطابقة.";
+    pickerList.appendChild(empty);
+  }
+}
+
+function openPicker(select, title) {
+  if (select.options.length === 0) return;
+  activePickerSelect = select;
+  pickerTitle.textContent = title;
+  pickerSearchWrap.hidden = select.options.length <= 8;
+  pickerSearch.value = "";
+  renderPickerOptions(select, "");
+  pickerModal.hidden = false;
+  document.body.classList.add("picker-open");
+
+  const selectedRow = pickerList.querySelector(".picker-option.selected");
+  if (selectedRow) {
+    setTimeout(() => selectedRow.scrollIntoView({ block: "center" }), 30);
+  }
+}
+
+function refreshPicker(select) {
+  const entry = customPickers.get(select);
+  if (!entry) return;
+  const opt = select.options[select.selectedIndex];
+  entry.labelEl.textContent = opt ? opt.textContent : "لا توجد خيارات";
+  entry.btn.disabled = select.options.length === 0;
+}
+
+function syncSelectProperty(select, prop) {
+  const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop);
+  if (!desc || !desc.get || !desc.set) return;
+  Object.defineProperty(select, prop, {
+    configurable: true,
+    get() { return desc.get.call(this); },
+    set(v) {
+      desc.set.call(this, v);
+      refreshPicker(this);
+    }
+  });
+}
+
+function enhanceSelect(select, title, extraClass) {
+  if (!select || customPickers.has(select)) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "custom-select-btn" + (extraClass ? " " + extraClass : "");
+  btn.setAttribute("aria-haspopup", "listbox");
+  btn.setAttribute("aria-label", title);
+
+  const labelEl = document.createElement("span");
+  labelEl.className = "select-label";
+
+  const chev = document.createElement("span");
+  chev.className = "select-chevron";
+  chev.setAttribute("aria-hidden", "true");
+  chev.textContent = "▾";
+
+  btn.appendChild(labelEl);
+  btn.appendChild(chev);
+  btn.onclick = () => openPicker(select, title);
+
+  select.classList.add("native-select-hidden");
+  select.setAttribute("tabindex", "-1");
+  select.parentNode.insertBefore(btn, select.nextSibling);
+
+  customPickers.set(select, { btn, labelEl });
+
+  // تحديث تلقائي عند تغيير الخيارات أو القيمة برمجياً
+  new MutationObserver(() => refreshPicker(select)).observe(select, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+  syncSelectProperty(select, "value");
+  syncSelectProperty(select, "selectedIndex");
+  select.addEventListener("change", () => refreshPicker(select));
+  refreshPicker(select);
+}
+
+pickerSearch.oninput = () => {
+  if (activePickerSelect) renderPickerOptions(activePickerSelect, pickerSearch.value);
+};
+
+pickerClose.onclick = closePicker;
+pickerModal.querySelector("[data-close-picker]").onclick = closePicker;
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !pickerModal.hidden) closePicker();
+});
+
+enhanceSelect(document.getElementById("surahSelect"), "اختر السورة", "quran-font");
+enhanceSelect(document.getElementById("reciterSelect"), "اختر القارئ");
+enhanceSelect(document.getElementById("moshafSelect"), "اختر الرواية أو المصحف");
+enhanceSelect(document.getElementById("reciterSurah"), "اختر السورة للاستماع");
+enhanceSelect(document.getElementById("dhikr"), "اختر الذكر", "is-centered");
