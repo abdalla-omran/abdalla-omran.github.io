@@ -62,6 +62,15 @@
   <main>
     <!-- قسم المصحف -->
     <section id="quran" role="tabpanel" aria-labelledby="tab-quran">
+            <div class="quran-search-wrap">
+        <div class="search-input-row">
+          <label class="sr-only" for="quranSearch">ابحث عن آية أو كلمة في القرآن</label>
+          <input id="quranSearch" type="search" placeholder="ابحث عن آية أو كلمة في القرآن..." aria-label="ابحث عن آية أو كلمة في القرآن" autocomplete="off">
+          <button type="button" id="quranSearchClear" class="chip-btn icon-chip search-clear-btn" aria-label="مسح البحث" hidden>×</button>
+        </div>
+        <div id="quranSearchMeta" class="search-meta" aria-live="polite" hidden></div>
+        <div id="quranSearchResults" class="search-results" role="list" hidden></div>
+            </div>
       <div id="dailyAyahCard" class="daily-card" hidden>
         <div class="daily-label">آية اليوم</div>
         <p id="dailyAyahText" class="daily-text"></p>
@@ -125,6 +134,17 @@
           <input type="checkbox" id="autoNext" checked>
           <span>تشغيل تلقائي للسورة التالية عند الانتهاء</span>
         </label>
+                <div class="sleep-timer-wrap">
+          <div class="sleep-timer-label">مؤقّت النوم</div>
+          <div class="sleep-pills" role="group" aria-label="مؤقّت إيقاف الصوت">
+            <button type="button" class="sleep-pill active" data-sleep="0">إيقاف</button>
+            <button type="button" class="sleep-pill" data-sleep="15">١٥ د</button>
+            <button type="button" class="sleep-pill" data-sleep="30">٣٠ د</button>
+            <button type="button" class="sleep-pill" data-sleep="60">٦٠ د</button>
+            <button type="button" class="sleep-pill" data-sleep="end">نهاية السورة</button>
+          </div>
+          <div id="sleepStatus" class="sleep-status" aria-live="polite"></div>
+                </div>
 
         <div class="actions save-actions">
           <button type="button" id="saveBtn" class="btn btn-secondary">حفظ السورة بدون إنترنت</button>
@@ -173,6 +193,18 @@
       </div>
     </section>
   </main>
+    <!-- مشغّل الصوت المصغّر (يبقى ظاهراً أثناء القراءة في المصحف) -->
+  <div id="miniPlayer" class="mini-player" hidden role="region" aria-label="مشغّل التلاوة المصغّر">
+    <div class="mini-info" id="miniOpenReciters" role="button" tabindex="0" aria-label="العودة لقسم القرّاء">
+      <div id="miniSurah" class="mini-surah">—</div>
+      <div id="miniReciter" class="mini-reciter">—</div>
+    </div>
+    <div class="mini-controls">
+      <button type="button" id="miniToggleBtn" class="mini-btn mini-play" aria-label="تشغيل أو إيقاف مؤقت">▶</button>
+      <button type="button" id="miniNextBtn" class="mini-btn" aria-label="السورة التالية">⏮</button>
+      <button type="button" id="miniCloseBtn" class="mini-btn" aria-label="إغلاق المشغّل">×</button>
+    </div>
+  </div>
   <!-- قائمة اختيار مخصّصة متناسقة مع الثيم -->
   <div id="pickerModal" class="picker-modal" hidden>
     <div class="picker-backdrop" data-close-picker></div>
